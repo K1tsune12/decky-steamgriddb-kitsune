@@ -98,7 +98,9 @@ const SteamModalImageSection: FC<{
                   isAnimated={false}
                   isDownloading={downloading}
                   onImgError={handleImgError}
-                  onClick={handleDownload}
+                  // The preview only takes focus, so a tall image can be scrolled into
+                  // view with the controller; applying stays on the button below.
+                  onActivate={() => {}}
                   {...assetProps}
                 />
               </div>
