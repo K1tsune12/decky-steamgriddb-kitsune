@@ -45,3 +45,7 @@ interface AppStoreAppOverview extends SteamAppOverview {
   BIsModOrShortcut: () => boolean;
   BIsShortcut: () => boolean;
 }
+
+// Steam's client API, a global in the Steam UI. Declared for tsc only (the bundle
+// never imports it), so type checking runs clean.
+declare const SteamClient: import('@decky/ui/dist/globals/steam-client').SteamClient;

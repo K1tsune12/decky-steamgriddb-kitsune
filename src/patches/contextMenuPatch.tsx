@@ -16,7 +16,6 @@ import safeFakeRender from '../utils/safeFakeRender';
 
 // Always add before "Properties..."
 const spliceArtworkItem = (children: any[], appid: number) => {
-  children.find((x: any) => x?.key === 'properties');
   const propertiesMenuItemIdx = children.findIndex((item) =>
     findInReactTree(item, (x) => x?.onSelected && x.onSelected.toString().includes('AppProperties'))
   );
@@ -126,6 +125,13 @@ const contextMenuPatch = (LibraryContextMenu: any) => {
         return ret;
       });
     } else {
+      // Re-renders can reuse the same children: drop an earlier copy first, like the
+      // inner patches do, so the entry never shows up twice.
+      try {
+        handleItemDupes(component.props.children);
+      } catch (error) {
+        return component;
+      }
       spliceArtworkItem(component.props.children, appid);
     }
     return component;
