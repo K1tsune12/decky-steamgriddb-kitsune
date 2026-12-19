@@ -3,7 +3,6 @@ import {
   useState,
   useImperativeHandle,
   useRef,
-  forwardRef,
   useEffect,
   useMemo,
   Ref,
@@ -63,6 +62,7 @@ export interface Toolbar {
   onLogoPosClick: () => void;
   disabled: boolean;
   noFocusRing?: boolean;
+  ref?: Ref<ToolbarRefType>;
 }
 
 export type ToolbarRefType = {
@@ -79,7 +79,7 @@ const defaultAssetMap = {
   icon: 'clienticon',
 };
 
-const Toolbar = forwardRef(({
+const Toolbar = ({
   assetType,
   onSizeChange,
   onFilterClick,
@@ -88,7 +88,8 @@ const Toolbar = forwardRef(({
   onLogoPosClick,
   disabled = false,
   noFocusRing,
-}: Toolbar, ref: Ref<ToolbarRefType>) => {
+  ref,
+}: Toolbar) => {
   const { externalSgdbData } = useAssetSearch();
   const { set, get } = useSettings();
   const [sliderValue, setSliderValue] = useState<number>(120);
@@ -186,8 +187,6 @@ const Toolbar = forwardRef(({
       />
     </Focusable>
   );
-});
-
-Toolbar.displayName = 'Toolbar';
+};
 
 export default Toolbar;

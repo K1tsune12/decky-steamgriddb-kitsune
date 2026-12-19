@@ -1,3 +1,5 @@
+import JSX = React.JSX;
+
 declare module '*.svg' {
   const content: string;
   export default content;
@@ -33,17 +35,6 @@ interface LogoPosition {
   pinnedPosition: LogoPinPositions;
   nWidthPct: number;
   nHeightPct: number;
-}
-
-type SteamAppOverview = import('@decky/ui/dist/globals/steam-client/App').SteamAppOverview;
-
-interface AppStoreAppOverview extends SteamAppOverview {
-  m_setStoreCategories: Set<number>;
-  m_setStoreTags: Set<number>;
-  m_strPerClientData: Set<any> | undefined;
-  m_strAssociations: Set<any> | undefined;
-  BIsModOrShortcut: () => boolean;
-  BIsShortcut: () => boolean;
 }
 
 // Steam's client API, a global in the Steam UI. Declared for tsc only (the bundle

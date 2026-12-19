@@ -1,8 +1,8 @@
 import { FC, CSSProperties } from 'react';
-import { findModuleExport, Export } from '@decky/ui';
+import { findVar, IAppOverview } from '@decky/ui';
 
 export interface LibraryImageProps {
-  app?: AppStoreAppOverview;
+  app?: IAppOverview;
   rgSources?: any;
   appid?: number;
   eAssetType: eAssetType;
@@ -25,7 +25,7 @@ let SteamLibraryImage: FC<LibraryImageProps> | undefined | null = null;
 
 const LibraryImage: FC<LibraryImageProps> = (props) => {
   if (SteamLibraryImage === null) {
-    SteamLibraryImage = findModuleExport((e: Export) => e?.toString && e.toString().includes('Either rgSources or app must be specified'));
+    SteamLibraryImage = findVar((v) => typeof v === 'function' && v.toString().includes('Either rgSources or app must be specified')) as FC<LibraryImageProps> | undefined;
   }
   return SteamLibraryImage ? <SteamLibraryImage {...props} /> : null;
 };

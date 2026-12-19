@@ -5,6 +5,7 @@ import {
   Focusable,
   joinClassNames,
   showModal,
+  IAppOverview,
 } from '@decky/ui';
 import { HiTrash, HiFolder, HiEyeSlash } from 'react-icons/hi2';
 
@@ -12,35 +13,35 @@ import useSGDB from '../../hooks/useSGDB';
 import t from '../../utils/i18n';
 import LibraryImage from '../asset/LibraryImage';
 import getAppOverview from '../../utils/getAppOverview';
+import bumpSteamIconCacheVersion from '../../utils/bumpSteamIconCacheVersion';
 import { ASSET_TYPE, SGDB_ASSET_TYPE_READABLE } from '../../constants';
 import openFilePicker from '../../utils/openFilePicker';
 import LogoPositionerModal from '../../modals/LogoPositionerModal';
 
 const AssetBlock: FC<{
-  app: AppStoreAppOverview,
+  app: IAppOverview,
   assetType: SGDBAssetType,
   browseStartPath: string,
   editable?: boolean,
 }> = ({ app, browseStartPath, assetType, editable = true }) => {
   const { clearAsset, changeAsset, changeAssetFromUrl } = useSGDB();
-  const [overview, setOverview] = useState<AppStoreAppOverview | null>(app);
+  const [overview, setOverview] = useState<IAppOverview | null>(app);
   const innerFocusRef = useRef<HTMLDivElement>(null);
-  const refreshing = useRef(false);
+  const refreshingRef = useRef(false);
 
   const refreshOverview = async () => {
-    if (refreshing.current) return;
-    refreshing.current = true;
+    if (refreshingRef.current) return;
+    refreshingRef.current = true;
     setOverview(null);
     await new Promise((resolve) => setTimeout(resolve, 500));
     const appoverview = await getAppOverview(app.appid);
 
-    if (assetType === 'icon' && appoverview?.icon_hash) {
-      // bump the icon url's cache buster so it gets read from disk again
-      appoverview.local_cache_version = Date.now();
+    if (assetType === 'icon' && appoverview) {
+      bumpSteamIconCacheVersion(appoverview);
     }
 
     setOverview(appoverview);
-    refreshing.current = false;
+    refreshingRef.current = false;
   };
 
   const isShortcutIcon = assetType === 'icon' && app.BIsShortcut();
@@ -130,7 +131,7 @@ const AssetBlock: FC<{
 const LocalTab: FC = () => {
   const { appId, appOverview } = useSGDB();
   const [startPath, setStartPath] = useState('/');
-  const [overview, setOverview] = useState<AppStoreAppOverview>();
+  const [overview, setOverview] = useState<IAppOverview>();
 
   useEffect(() => {
     if (!appId) return;
@@ -138,10 +139,7 @@ const LocalTab: FC = () => {
       const appoverview = await getAppOverview(appId);
       if (!appoverview) return;
 
-      if (appoverview.icon_hash) {
-        // bump the icon url's cache buster so it gets read from disk again
-        appoverview.local_cache_version = Date.now();
-      }
+      bumpSteamIconCacheVersion(appoverview);
 
       setOverview(appoverview);
       const path = await call('get_local_start') as string;
@@ -196,7 +194,7 @@ const LocalTab: FC = () => {
         <DialogButton
           onClick={async () => {
             await (window.appDetailsStore as unknown as {
-              ClearCustomLogoPosition: (app: AppStoreAppOverview) => any;
+              ClearCustomLogoPosition: (app: IAppOverview) => any;
             }).ClearCustomLogoPosition(overview);
           }}
         >

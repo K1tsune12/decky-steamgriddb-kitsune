@@ -6,6 +6,9 @@
     &.grid_l {
       max-width: 60%;
     }
+    &.icon {
+      max-width: 40%;
+    }
     @at-root .MediumWindow &.grid_p {
       max-width: 39%;
     }
@@ -16,6 +19,17 @@
     &.logo {
       max-width: 100%;
     }
+  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .meta {
+    text-transform: capitalize;
+    opacity: .5;
+    font-size: .8em;
+    text-align: right;
   }
   @include mixins.asset;
 }

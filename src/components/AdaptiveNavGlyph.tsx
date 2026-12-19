@@ -1,4 +1,4 @@
-import { Module, findModuleByExport } from '@decky/ui';
+import { findVar } from '@decky/ui';
 import { ComponentType, FC, useEffect, useState } from 'react';
 
 import safeFakeRender from '../utils/safeFakeRender';
@@ -11,28 +11,17 @@ type AdaptiveNavGlyphProps = {
 };
 
 const findAdaptiveNavGlyph = () => {
-  // Only components from the glyph module itself are test rendered.
-  // Older clients needed a fallback that test rendered unrelated Steam components,
-  // so when the module isn't found the glyph is just not shown.
-  const glyphModule = findModuleByExport((e) => typeof e === 'function' && e.toString().includes('GamepadUI_KeyboardNavGlyphsDisabled'));
-  if (!glyphModule) return undefined;
+  // The home button renderer wraps the glyph component, test render it to get the glyph's type.
+  const HomeButtonGlyph = findVar((v) => {
+    if (typeof v !== 'function') return false;
 
-  return Object.values(glyphModule).find((mod: Module) => {
-    if (typeof mod?.type !== 'function') return false;
+    const src = v.toString();
 
-    return safeFakeRender(() => {
-      const rendered = mod.type({
-        button: 2,
-        bAllowKeyboard: false,
-      });
-      const props = rendered?.props;
-      return props != null &&
-            'controllerType' in props &&
-            'controllerStyle' in props &&
-            'controllerSource' in props &&
-            'controllerModeInput' in props;
-    }, { useSyncExternalStore: (_: any, x: () => any) => x?.() }) ?? false;
-  }) as ComponentType<AdaptiveNavGlyphProps> | undefined;
+    return ['.HomeMenu', 'button:', 'className:', '.className'].every((str) => src.includes(str));
+  }) as ((props: any) => any) | undefined;
+  if (!HomeButtonGlyph) return undefined;
+
+  return safeFakeRender(() => HomeButtonGlyph({})?.type) as ComponentType<AdaptiveNavGlyphProps> | undefined;
 };
 
 // null means not looked up yet, undefined means not found
@@ -48,14 +37,16 @@ export const resolveAdaptiveNavGlyph = () => {
 };
 
 const AdaptiveNavGlyph: FC<AdaptiveNavGlyphProps> = (props) => {
-  const [Component, setComponent] = useState(() => Glyph);
+  const [, setResolved] = useState(Glyph !== null);
 
   useEffect(() => {
     // Opened before the idle lookup ran, effects run outside of render so it's safe to look it up here
-    if (Component === null) setComponent(() => resolveAdaptiveNavGlyph());
-  }, [Component]);
+    if (Glyph !== null) return;
+    resolveAdaptiveNavGlyph();
+    setResolved(true);
+  }, []);
 
-  return Component ? <Component {...props} /> : null;
+  return Glyph ? <Glyph {...props} /> : null;
 };
 
 export default AdaptiveNavGlyph;

@@ -1,18 +1,15 @@
 import {
   afterPatch,
   findInReactTree,
-  findModuleByExport,
-  Export,
   MenuItem,
   Navigation,
   Patch,
   findInTree,
+  findVar,
 } from '@decky/ui';
-import { FC } from 'react';
 
 import t from '../utils/i18n';
 import log from '../utils/log';
-import safeFakeRender from '../utils/safeFakeRender';
 
 // Always add before "Properties..."
 const spliceArtworkItem = (children: any[], appid: number) => {
@@ -147,14 +144,10 @@ const contextMenuPatch = (LibraryContextMenu: any) => {
  * Finds the game context menu component.
  * This scans every Steam module, so call it after startup instead of at plugin load.
  */
-export const findLibraryContextMenu = () => {
-  const module = findModuleByExport((e: Export) => e?.toString && e.toString().includes('().LibraryContextMenu'));
-  if (!module) return undefined;
-  const Wrapper = Object.values(module).find((sibling) => (
-    sibling?.toString().includes('navigator:')
-  )) as FC<any> | undefined;
-  if (!Wrapper) return undefined;
-  return safeFakeRender((hooks) => Wrapper(hooks))?.type;
-};
+export const findLibraryContextMenu = () => findVar((variable) => (
+  variable?.prototype?.AddToNewCollection &&
+  variable?.prototype?.AddToFavorites &&
+  variable?.prototype?.BuildManageSubmenu
+));
 
 export default contextMenuPatch;

@@ -2,10 +2,11 @@ import {
   findInTree,
   findInReactTree,
   findSP,
+  gamepadLibraryClasses,
+  libraryAssetImageClasses,
 } from '@decky/ui';
 import { RoutePatch, routerHook } from '@decky/api';
 
-import { gamepadLibraryClasses, libraryAssetImageClasses } from '../static-classes';
 import { addStyle } from '../utils/styleInjector';
 
 import { createTypePatcher, rerenderAfterPatchUpdate } from './patchUtils';
@@ -31,6 +32,7 @@ const patchGridProps = (props: any) => {
 };
 
 export const addSquareLibraryPatch = (mounting = false) => {
+  if (patch) return;
   addStyle('sgdb-square-capsules-library', `
     .${gamepadLibraryClasses.GamepadLibrary} .${libraryAssetImageClasses.Container}.${libraryAssetImageClasses.PortraitImage} {
       padding-top: 100% !important;

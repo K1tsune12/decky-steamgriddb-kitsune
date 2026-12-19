@@ -1,7 +1,7 @@
-import { findInReactTree, findSP } from '@decky/ui';
+import { findInReactTree, findSP, libraryAssetImageClasses } from '@decky/ui';
 import { RoutePatch, routerHook } from '@decky/api';
 
-import { libraryAssetImageClasses, appportraitClasses, homeCarouselClasses, miscInfoClasses } from '../static-classes';
+import { appportraitClasses, homeCarouselClasses } from '../static-classes';
 import { addStyle, removeStyle } from '../utils/styleInjector';
 
 import { createTypePatcher, rerenderAfterPatchUpdate } from './patchUtils';
@@ -33,8 +33,8 @@ const getCachedPatch = <T extends (...args: any[]) => any>(cache: WeakMap<T, T>,
   return patched;
 };
 
-export const addHomePatch = (mounting = false, square = false, matchFeatured = false, carouselLogo = false) => {
-  if (square) {
+export const addHomePatch = (mounting = false, square = false, matchFeatured = false) => {
+  if (square && appportraitClasses.InRecentGames) {
     addStyle('sgdb-square-capsules-home', `
       /* only select home page */
       .${appportraitClasses.InRecentGames} .${libraryAssetImageClasses.Container}.${libraryAssetImageClasses.PortraitImage} {
@@ -43,37 +43,6 @@ export const addHomePatch = (mounting = false, square = false, matchFeatured = f
     `);
   } else {
     removeStyle('sgdb-square-capsules-home');
-  }
-
-  if (carouselLogo) {
-    addStyle('sgdb-carousel-logo', `
-      .${homeCarouselClasses.CarouselGameLabelWrapper} {
-        /* margin-top: -30px; */
-      }
-      /* allow drop-shadow to extend outside containers */
-      .${homeCarouselClasses.CarouselGameLabelWrapper} .${miscInfoClasses.Container},
-      .${homeCarouselClasses.CarouselGameLabelWrapper} > div > div { /* this is bleh */
-        overflow: visible;
-      }
-      /* parent container of .sgdb-carousel-logo-container */
-      .${homeCarouselClasses.CarouselGameLabelWrapper} .${miscInfoClasses.Content} {
-        width: 100%; /* full width of capsule box so logo can be centered */
-      }
-      .sgdb-carousel-logo-container {
-        width: inherit; /* inherit above */
-        height: 39px; /* exact height of the replaced text box on unmodified steam css */
-        filter: drop-shadow(0 1px 1px #000) drop-shadow(0 4px 6px rgba(255, 255, 255, .4));
-        overflow: visible;
-      }
-      .sgdb-carousel-logo-img {
-        height: 100%;
-        width: 100%;
-        object-fit: contain;
-        object-position: center top;
-      }
-    `);
-  } else {
-    removeStyle('sgdb-carousel-logo');
   }
 
   const patchType = createTypePatcher();
@@ -145,7 +114,7 @@ export const addHomePatch = (mounting = false, square = false, matchFeatured = f
       /* this is how valve does it -.-
         height: a - parseInt(or().LabelHeight)
       */
-      const capsuleHeight = carousel.itemHeight - parseInt(homeCarouselClasses.LabelHeight);
+      const capsuleHeight = carousel.itemHeight - parseInt(homeCarouselClasses.LabelHeight ?? '0');
       if (square) return capsuleHeight;
       return carousel.siblingWidth || calculateDefaultCapsuleWidth(capsuleHeight);
     });

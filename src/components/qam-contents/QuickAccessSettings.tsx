@@ -12,12 +12,12 @@ import {
   ToggleField,
   SliderField,
   ButtonItem,
+  libraryAssetImageClasses,
 } from '@decky/ui';
 import { FileSelectionType, openFilePicker } from '@decky/api';
-import { useState, useEffect, VFC, useCallback } from 'react';
+import { useState, useEffect, FC, useCallback } from 'react';
 import {
   SiPatreon,
-  SiGithub,
   SiDiscord,
   SiCrowdin,
   SiMastodon,
@@ -28,6 +28,7 @@ import {
 import BoopIcon from '../Icons/BoopIcon';
 import Chevron from '../Chevron';
 import TwitterIcon from '../Icons/TwitterIcon';
+import OSIIcon from '../Icons/OSIIcon';
 import t, { getCredits } from '../../utils/i18n';
 import TabSorter from '../TabSorter';
 import useSettings, { SettingsProvider } from '../../hooks/useSettings';
@@ -35,7 +36,6 @@ import { addHomePatch, removeHomePatch } from '../../patches/homePatch';
 import { addSquareLibraryPatch, removeSquareLibraryPatch } from '../../patches/squareLibraryPatch';
 import { addCapsuleGlowPatch } from '../../patches/capsuleGlowPatch';
 import { DIMENSIONS } from '../../constants';
-import { appgridClasses } from '../../static-classes';
 
 import GuideVideoField from './GuideVideoField';
 import { UpdateCheckButton } from './UpdateCheck';
@@ -64,7 +64,7 @@ const setPatches = (squares: boolean, uniformFeatured: boolean): void => {
   }
 };
 
-const QuickAccessSettings: VFC = () => {
+const QuickAccessSettings: FC = () => {
   const { get, set } = useSettings();
   const [useCount, setUseCount] = useState<number | null>(null);
   const [squares, setSquares] = useState<boolean>(false);
@@ -232,7 +232,7 @@ const QuickAccessSettings: VFC = () => {
             onChange={handleUniformFeaturedToggle}
           />
         </PanelSectionRow>
-        {appgridClasses?.LibraryImageBackgroundGlow && (
+        {libraryAssetImageClasses?.PortraitImage && libraryAssetImageClasses?.GreyBackground && libraryAssetImageClasses?.Container && (
           <PanelSectionRow>
             <SliderField
               label={t('LABEL_CAPSULE_GLOW', 'Capsule Glow')}
@@ -335,7 +335,7 @@ const QuickAccessSettings: VFC = () => {
               {t('ACTION_SGDB_DISCORD', 'Join the Discord')}
             </PanelSocialButton>
             <PanelSocialButton
-              icon={<SiGithub />}
+              icon={<OSIIcon />}
               url="https://github.com/SteamGridDB/"
             >
               {t('ACTION_SGDB_GITHUB', 'Open Source Projects')}
