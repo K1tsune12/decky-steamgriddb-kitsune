@@ -28,19 +28,25 @@ export const SettingsProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
   // One debounced writer per key: a single shared one kept only the last call,
   // dropping a different key set within the same 1.5 seconds.
-  const debouncedSaves = useMemo(() => new Map<any, (value: any) => void>(), []);
+  const debouncedSaves = useMemo(() => new Map<any, (value: any, generation: number) => void>(), []);
+  // Bumped on every set, so a pending debounced write that is older than the newest set is dropped
+  const generations = useMemo(() => new Map<any, number>(), []);
 
   const set = useMemo(() => (key, value, immediate = false) => {
+    const generation = (generations.get(key) ?? 0) + 1;
+    generations.set(key, generation);
     if (immediate) {
       return save(key, value);
     }
     let saveLater = debouncedSaves.get(key);
     if (!saveLater) {
-      saveLater = debounce((latest: any) => save(key, latest), 1500);
+      saveLater = debounce((latest: any, latestGeneration: number) => {
+        if (generations.get(key) === latestGeneration) save(key, latest);
+      }, 1500);
       debouncedSaves.set(key, saveLater);
     }
-    return saveLater(value);
-  }, [save, debouncedSaves]) as SettingsContextType['set'];
+    return saveLater(value, generation);
+  }, [save, debouncedSaves, generations]) as SettingsContextType['set'];
 
   const get: SettingsContextType['get'] = useMemo(() => async (key, fallback) => {
     return await call('get_setting', key, fallback);

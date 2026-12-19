@@ -33,12 +33,14 @@ const patchGridProps = (props: any) => {
 
 export const addSquareLibraryPatch = (mounting = false) => {
   if (patch) return;
-  addStyle('sgdb-square-capsules-library', `
-    .${gamepadLibraryClasses.GamepadLibrary} .${libraryAssetImageClasses.Container}.${libraryAssetImageClasses.PortraitImage} {
-      padding-top: 100% !important;
-      height: 0 !important;
-    }
-  `);
+  if (gamepadLibraryClasses?.GamepadLibrary && libraryAssetImageClasses?.Container && libraryAssetImageClasses?.PortraitImage) {
+    addStyle('sgdb-square-capsules-library', `
+      .${gamepadLibraryClasses.GamepadLibrary} .${libraryAssetImageClasses.Container}.${libraryAssetImageClasses.PortraitImage} {
+        padding-top: 100% !important;
+        height: 0 !important;
+      }
+    `);
+  }
 
   // Reuses one patched type per component so tabs aren't remounted on every render (infinite refresh, #138)
   const patchType = createTypePatcher();

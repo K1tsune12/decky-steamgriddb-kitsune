@@ -34,7 +34,12 @@ const getCachedPatch = <T extends (...args: any[]) => any>(cache: WeakMap<T, T>,
 };
 
 export const addHomePatch = (mounting = false, square = false, matchFeatured = false) => {
-  if (square && appportraitClasses.InRecentGames) {
+  // A second call (settings toggled before startup finished) replaces the old route patch
+  if (patch) {
+    routerHook.removePatch('/library/home', patch);
+    patch = undefined;
+  }
+  if (square && appportraitClasses.InRecentGames && libraryAssetImageClasses?.Container && libraryAssetImageClasses?.PortraitImage) {
     addStyle('sgdb-square-capsules-home', `
       /* only select home page */
       .${appportraitClasses.InRecentGames} .${libraryAssetImageClasses.Container}.${libraryAssetImageClasses.PortraitImage} {

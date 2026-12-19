@@ -31,13 +31,22 @@ export default definePlugin(() => {
   // Finding Steam components scans every Steam module, wait until Steam is idle so it doesn't slow down startup
   let menuPatches: ReturnType<typeof contextMenuPatch> | undefined;
   const lookupHandle = window.requestIdleCallback(() => {
-    const LibraryContextMenu = findLibraryContextMenu();
-    if (LibraryContextMenu) {
-      menuPatches = contextMenuPatch(LibraryContextMenu);
-    } else {
-      console.error('[SteamGridDB] Could not find the library context menu, "Change Artwork..." is unavailable');
+    // Each lookup on its own, so one failing does not skip the other
+    try {
+      const LibraryContextMenu = findLibraryContextMenu();
+      if (LibraryContextMenu) {
+        menuPatches = contextMenuPatch(LibraryContextMenu);
+      } else {
+        console.error('[SteamGridDB] Could not find the library context menu, "Change Artwork..." is unavailable');
+      }
+    } catch (error) {
+      console.error('[SteamGridDB] Patching the library context menu failed', error);
     }
-    resolveAdaptiveNavGlyph();
+    try {
+      resolveAdaptiveNavGlyph();
+    } catch (error) {
+      console.error('[SteamGridDB] Finding the controller glyphs failed', error);
+    }
   }, { timeout: 10000 });
 
   Promise.all([

@@ -21,7 +21,11 @@ const findAdaptiveNavGlyph = () => {
   }) as ((props: any) => any) | undefined;
   if (!HomeButtonGlyph) return undefined;
 
-  return safeFakeRender(() => HomeButtonGlyph({})?.type) as ComponentType<AdaptiveNavGlyphProps> | undefined;
+  try {
+    return safeFakeRender(() => HomeButtonGlyph({})?.type) as ComponentType<AdaptiveNavGlyphProps> | undefined;
+  } catch {
+    return undefined;
+  }
 };
 
 // null means not looked up yet, undefined means not found
@@ -37,14 +41,16 @@ export const resolveAdaptiveNavGlyph = () => {
 };
 
 const AdaptiveNavGlyph: FC<AdaptiveNavGlyphProps> = (props) => {
-  const [, setResolved] = useState(Glyph !== null);
+  // Tracked per instance: several glyphs can mount before the lookup ran, and each one
+  // must re-render once it is resolved, not only the first.
+  const [resolved, setResolved] = useState(Glyph !== null);
 
   useEffect(() => {
     // Opened before the idle lookup ran, effects run outside of render so it's safe to look it up here
-    if (Glyph !== null) return;
+    if (resolved) return;
     resolveAdaptiveNavGlyph();
     setResolved(true);
-  }, []);
+  }, [resolved]);
 
   return Glyph ? <Glyph {...props} /> : null;
 };

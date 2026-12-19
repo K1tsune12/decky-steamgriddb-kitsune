@@ -99,6 +99,7 @@ const contextMenuPatch = (LibraryContextMenu: any) => {
 
     if (!patches.inner) {
       patches.inner = afterPatch(component, 'type', (_: any, ret: any) => {
+        if (!ret?.type?.prototype) return ret;
         // Steam re-renders the same menu type, so only patch each one once
         if (patchedTypes.has(ret.type.prototype)) return ret;
         patchedTypes.add(ret.type.prototype);
