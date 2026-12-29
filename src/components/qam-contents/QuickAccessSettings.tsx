@@ -86,17 +86,22 @@ const QuickAccessSettings: FC = () => {
   }, [set]);
 
   const handleSquareToggle = useCallback(async (checked: boolean) => {
-    set('squares', checked, true);
     setSquares(checked);
     setPatches(checked, uniformFeatured);
 
-    const currentFilters = await get('filters_grid_p', {});
+    const wasSquare = await get('squares', false);
+    set('squares', checked, true);
+    // Already in this state, the saved sizes would be replaced by the square ones
+    if (wasSquare === checked) return;
+
+    const currentFilters = await get('filters_grid_p', null) ?? {};
     if (checked) {
-      // only enable square
-      currentFilters['dimensions'] = squareGridSizes;
+      // only enable square, and remember the user's sizes for when it's turned off
+      set('grid_p_dimensions_before_squares', currentFilters.dimensions ?? null, true);
+      currentFilters.dimensions = squareGridSizes;
     } else {
-      // set to default
-      currentFilters['dimensions'] = DIMENSIONS.grid_p.default;
+      // back to the user's sizes, or the default ones
+      currentFilters.dimensions = await get('grid_p_dimensions_before_squares', null) ?? DIMENSIONS.grid_p.default;
     }
     set('filters_grid_p', currentFilters, true);
   }, [get, set, uniformFeatured]);
