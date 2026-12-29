@@ -33,6 +33,55 @@ const getCachedPatch = <T extends (...args: any[]) => any>(cache: WeakMap<T, T>,
   return patched;
 };
 
+const isRecentsList = (node: any) =>
+  Array.isArray(node?.props?.games) && typeof node?.props?.onItemFocus === 'function';
+
+/*
+  Other plugins can wrap the recent games carousel and pass the original element through
+  a prop (Installed Home's `FilteredCarousel` takes it as `original`). `findInReactTree` only
+  walks props/children/child/sibling, so walk element-valued props too.
+  Based on upstream pull request #218.
+ */
+const findRecentsList = (root: any): any => {
+  const seen = new WeakSet<object>();
+  const visit = (node: any, depth: number): any => {
+    if (!node || typeof node !== 'object' || depth > 30 || seen.has(node)) return null;
+    seen.add(node);
+
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        const found = visit(item, depth + 1);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    if (isRecentsList(node)) return node;
+
+    const props = node.props;
+    if (!props || typeof props !== 'object') return null;
+
+    if (props.children !== undefined) {
+      const found = visit(props.children, depth + 1);
+      if (found) return found;
+    }
+
+    for (const key of Object.keys(props)) {
+      if (key === 'children' || key === 'games') continue;
+      const value = props[key];
+      if (!value || typeof value !== 'object') continue;
+      const isElement = !!value.$$typeof;
+      const hasElements = Array.isArray(value) && value.some((item: any) => item && typeof item === 'object' && item.$$typeof);
+      if (isElement || hasElements) {
+        const found = visit(value, depth + 1);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  return visit(root, 0);
+};
+
 export const addHomePatch = (mounting = false, square = false, matchFeatured = false) => {
   // A second call (settings toggled before startup finished) replaces the old route patch
   if (patch) {
@@ -137,7 +186,7 @@ export const addHomePatch = (mounting = false, square = false, matchFeatured = f
   };
 
   const patchRecents = (_: any[], ret3?: any) => {
-    const recentsList = findInReactTree(ret3, (x) => x?.props?.games && x?.props.onItemFocus);
+    const recentsList = findRecentsList(ret3);
     patchType(recentsList, patchRecentsList);
     return ret3;
   };

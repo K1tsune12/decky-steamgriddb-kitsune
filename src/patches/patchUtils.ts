@@ -42,6 +42,10 @@ export function createTypePatcher(): TypePatcher {
         // memo component, patch a copy so the original stays untouched
         patched = { ...original };
         afterPatch(patched, 'type', handler);
+      } else if (typeof original.render === 'function') {
+        // forwardRef component, patch a copy too
+        patched = { ...original };
+        afterPatch(patched, 'render', handler);
       } else {
         return;
       }

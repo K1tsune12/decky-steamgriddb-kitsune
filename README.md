@@ -36,6 +36,9 @@
 
 It replaces the regular SteamGridDB plugin and keeps your settings.
 
+> [!IMPORTANT]
+> Version 1.10.0 and newer need Decky Loader 4.0 or newer, which comes with Steam's new client from December 2026. If you are still on Decky Loader 3.x and the older Steam client, use [version 1.9.5](https://github.com/K1tsune12/decky-steamgriddb-kitsune/releases/tag/v1.9.5).
+
 ## 🎮 Usage
 Select "Change Artwork..." from a game context menu.
 
@@ -61,7 +64,7 @@ This is a modified version of the [SteamGridDB plugin for Decky Loader](https://
 
 **Kitsune Edition:** [K1tsune12](https://github.com/K1tsune12)  
 **Early Testing:** Emenesu, Mr. Mendelli  
-**Development Help:** [SDH Discord](https://discord.gg/ZU74G2NJzk)  
+**Development Help:** [Decky Discord](https://deckbrew.xyz/discord)  
 **Localisation:**
 https://crowdin.com/project/decky-steamgriddb
 | Language | Translators |
