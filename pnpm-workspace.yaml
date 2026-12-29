@@ -5,3 +5,10 @@ peerDependencyRules:
   ignoreMissing:
     - react
     - react-dom
+minimumReleaseAgeStrict: true
+overrides:
+  'brace-expansion@1': ^1.1.21
+  'glob@10': ^15.0.17
+  'micromatch@4': ^4.0.8
+  'yaml@2': ^2.8.3
+  'semver@7': ^7.8.6
